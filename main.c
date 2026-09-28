@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/09 16:47:45 by anhambar          #+#    #+#             */
-/*   Updated: 2026/09/28 18:32:10 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/09/28 19:43:48 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,7 +16,7 @@ pthread_mutex_t	*create_dongles(int number_of_coders)
 {
 	pthread_mutex_t	*dongles;
 	int				i;
-	
+
 	dongles = malloc(sizeof(pthread_mutex_t) * number_of_coders);
 	i = 0;
 	while (i < number_of_coders)
@@ -39,36 +39,36 @@ void	create_programmers(int number_of_coders, meta *alldata)
 	{
 		(alldata->pm)[i].id = i;
 		(alldata->pm)[i].all_data = alldata;
-		pthread_create(&((alldata->pm)[i].prog), NULL, programmer, (void *)(&alldata->pm[i]));
+		pthread_create(&((alldata->pm)[i].prog),
+			NULL, programmer, (void *)(&alldata->pm[i]));
 		i++;
 	}
 }
 
-args init_args()
+args	init_args(void)
 {
 	args	arguments;
 
-	arguments.number_of_coders = 4;
+	arguments.number_of_coders = 6;
 	arguments.time_to_burnout = 5000;
-	arguments.time_to_compile = 1000;
-	arguments.time_to_debug = 1000;
+	arguments.time_to_compile = 100;
+	arguments.time_to_debug = 100;
 	arguments.time_to_refactor = 500;
 	arguments.number_of_compiles_required = 2;
-	arguments.dongle_cooldown = 1000;
+	arguments.dongle_cooldown = 100;
 	arguments.scheduler = 0;
-
-	return arguments;
+	return (arguments);
 }
 
 int	main(void)
 {
-	struct timeval 	start;
+	struct timeval	start;
 	prog_meta		*progs;
 	int				i;
 	pthread_mutex_t	*dongles;
 	meta			all_data;
 	args			arguments;
-	
+
 	gettimeofday(&start, NULL);
 	all_data.start = start;
 	arguments = init_args();
@@ -83,5 +83,7 @@ int	main(void)
 		pthread_join((all_data.pm)[i].prog, NULL);
 		i++;
 	}
+	free(dongles);
+	free(all_data.pm);
 	return (0);
 }

@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/09 16:47:45 by anhambar          #+#    #+#             */
-/*   Updated: 2026/09/28 19:43:48 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/09/28 19:59:50 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -53,7 +53,7 @@ args	init_args(void)
 	arguments.time_to_burnout = 5000;
 	arguments.time_to_compile = 100;
 	arguments.time_to_debug = 100;
-	arguments.time_to_refactor = 500;
+	arguments.time_to_refactor = 100;
 	arguments.number_of_compiles_required = 2;
 	arguments.dongle_cooldown = 100;
 	arguments.scheduler = 0;

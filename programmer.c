@@ -6,27 +6,28 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/11 20:01:20 by anhambar          #+#    #+#             */
-/*   Updated: 2026/09/28 18:46:50 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/09/28 19:13:53 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "main.h"
 
-void show_time(struct timeval *start_time)
+long show_time(struct timeval *start_time)
 {
 	struct timeval current;
 	
 	gettimeofday(&current, NULL);
-    printf("%ld ", (current.tv_sec - (*start_time).tv_sec) * 1000 + 
-                      (current.tv_usec - (*start_time).tv_usec) / 1000);
+    return ((current.tv_sec - (*start_time).tv_sec) * 1000 + (current.tv_usec - (*start_time).tv_usec) / 1000);
 }
 
-void lock_unlock(pthread_mutex_t *dongle1, pthread_mutex_t *dongle2, int to_lock)
+void lock_unlock(pthread_mutex_t *dongle1, pthread_mutex_t *dongle2, int to_lock, prog_meta *data)
 {
 	if (to_lock != 0)
 	{
 		pthread_mutex_lock(dongle1);
 		pthread_mutex_lock(dongle2);
+		printf("%ld %d has taken a dongle\n", show_time(&data->all_data->start), (data->id + 1));
+		printf("%ld %d has taken a dongle\n", show_time(&data->all_data->start), (data->id + 1));
 	}
 	else if (to_lock == 0)
 	{
@@ -35,22 +36,34 @@ void lock_unlock(pthread_mutex_t *dongle1, pthread_mutex_t *dongle2, int to_lock
 	}
 }
 
-void	*programmer(void *arg)
+void compile(prog_meta *data)
 {
-	prog_meta		*data;
 	pthread_mutex_t *dongle1;
 	pthread_mutex_t *dongle2;
 
-	data = (prog_meta*)arg;
-	dongle1 = &data->all_data->dongles[(data->id + 0) % data->all_data->all_args.number_of_coders];
-	dongle2 = &data->all_data->dongles[(data->id + 1) % data->all_data->all_args.number_of_coders];
-	lock_unlock(dongle1, dongle2, 1);
-	show_time(&data->all_data->start);
-	printf("I am programmer number %d, and I have both dongles number\n", (data->id + 1));
+	dongle1 = (&data->all_data->dongles[(data->id + 0) 
+		% data->all_data->all_args.number_of_coders]);
+	dongle2 = (&data->all_data->dongles[(data->id + 1) 
+		% data->all_data->all_args.number_of_coders]);
+	lock_unlock(dongle1, dongle2, 1, data);
+	printf("%ld %d is compiling\n", show_time(&data->all_data->start), (data->id + 1));
 	usleep(data->all_data->all_args.time_to_compile * 1000);
-	show_time(&data->all_data->start);
-	printf("I am programmer number %d, and I left both dongles number\n", (data->id + 1));
 	usleep(data->all_data->all_args.dongle_cooldown * 1000); // COOLDOWN
-	lock_unlock(dongle1, dongle2, 0);
+	lock_unlock(dongle1, dongle2, 0, data);
+}
+
+void chores(prog_meta *data, char *chore)
+{
+	printf("%ld %d %s\n", show_time(&data->all_data->start), (data->id + 1), chore);
+}
+void	*programmer(void *arg)
+{
+	prog_meta		*data;
+
+	data = (prog_meta*)arg;
+	compile(data);
+	chores(data, "debugging");
+	chores(data, "refactoring");
+	
 	return (NULL);
 }

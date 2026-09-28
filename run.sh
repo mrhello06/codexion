@@ -1,0 +1,1 @@
+cc main.c programmer.c -pthread && ./a.out && rm a.out

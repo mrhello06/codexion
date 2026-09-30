@@ -1,1 +1,1 @@
-cc main.c programmer.c -pthread && ./a.out && rm a.out
+cc main.c programmer.c scheduler.c heap.c heap_helpers.c -pthread && ./a.out && rm a.out

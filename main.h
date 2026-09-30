@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/11 18:32:09 by anhambar          #+#    #+#             */
-/*   Updated: 2026/09/28 19:45:40 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/09/30 18:00:21 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,14 +22,14 @@ typedef struct data			meta;
 
 typedef struct arguments
 {
-	int	number_of_coders;
-	int	time_to_burnout;
-	int	time_to_compile;
-	int	time_to_debug;
-	int	time_to_refactor;
-	int	number_of_compiles_required;
-	int	dongle_cooldown;
-	int	scheduler;
+	int		number_of_coders;
+	int		time_to_burnout;
+	int		time_to_compile;
+	int		time_to_debug;
+	int		time_to_refactor;
+	int		number_of_compiles_required;
+	int		dongle_cooldown;
+	char	*scheduler;
 }	args;
 
 typedef struct data
@@ -44,9 +44,27 @@ typedef struct programmer
 {
 	pthread_t	prog;
 	int			id;
+	long int	last_compile_time;
 	meta		*all_data;
+	int			priority;
 }	prog_meta;
+
+typedef struct priority_queue
+{
+	prog_meta	*programmers;
+	int			capacity;
+	int			size;
+}	heap_ds;
 
 void			create_programmers(int number_of_coders, meta *alldata);
 pthread_mutex_t	*create_dongles(int number_of_coders);
 void			*programmer(void *arg);
+void			scheduler(meta *all_data);
+int				parent(int i);
+int				left_child(int i);
+int				right_child(int i);
+void			swap(prog_meta *a, prog_meta *b);
+heap_ds			*create_heap(meta *all_data);
+int				heapify_up(heap_ds *heap, int index);
+int				insert(heap_ds *heap, prog_meta el);
+void			prioritize(meta *all_data);

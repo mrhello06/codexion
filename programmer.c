@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/11 20:01:20 by anhambar          #+#    #+#             */
-/*   Updated: 2026/09/28 19:45:58 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/09/30 18:01:49 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,7 +21,7 @@ long	show_time(struct timeval *start_time)
 		+ (current.tv_usec - (*start_time).tv_usec) / 1000);
 }
 
-void	lock_unlock(pthread_mutex_t *dongle1, pthread_mutex_t *dongle2, int to_lock, prog_meta *data)
+void	lock_unlock(pthread_mutex_t *dongle1, pthread_mutex_t *dongle2, int to_lock, prog_meta *data) // WANT A DONGLE!!! must ask permission from the scheduler
 {
 	if (to_lock != 0)
 	{
@@ -50,6 +50,7 @@ void	compile(prog_meta *data)
 			% data->all_data->all_args.number_of_coders]);
 	lock_unlock(dongle1, dongle2, 1, data);
 	printf("%ld %d is compiling\n", show_time(&data->all_data->start), (data->id + 1));
+	data->last_compile_time = show_time(&data->all_data->start);
 	usleep(data->all_data->all_args.time_to_compile * 1000);
 	usleep(data->all_data->all_args.dongle_cooldown * 1000); // COOLDOWN
 	lock_unlock(dongle1, dongle2, 0, data);
@@ -59,7 +60,7 @@ void	chores(prog_meta *data, char *chore)
 {
 	printf("%ld %d %s\n",
 		show_time(&data->all_data->start), (data->id + 1), chore);
-	if (strcmp(chore, "debugging"))
+	if (strcmp(chore, "debugging") == 0)
 		usleep(data->all_data->all_args.time_to_debug * 1000);
 	else
 		usleep(data->all_data->all_args.time_to_refactor * 1000);
@@ -69,6 +70,7 @@ void	*programmer(void *arg)
 {
 	prog_meta		*data;
 	int				i;
+	long int		last_compile_time;
 
 	data = (prog_meta *)arg;
 	i = 0;

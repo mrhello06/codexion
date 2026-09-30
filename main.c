@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/09 16:47:45 by anhambar          #+#    #+#             */
-/*   Updated: 2026/09/28 19:59:50 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/09/30 18:00:26 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -56,7 +56,7 @@ args	init_args(void)
 	arguments.time_to_refactor = 100;
 	arguments.number_of_compiles_required = 2;
 	arguments.dongle_cooldown = 100;
-	arguments.scheduler = 0;
+	arguments.scheduler = "fifo";
 	return (arguments);
 }
 
@@ -83,6 +83,9 @@ int	main(void)
 		pthread_join((all_data.pm)[i].prog, NULL);
 		i++;
 	}
+	printf("PRINTING LAST COMPILE TIMES\n");
+	scheduler(&all_data);
+	prioritize(&all_data);
 	free(dongles);
 	free(all_data.pm);
 	return (0);

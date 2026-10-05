@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/11 20:01:20 by anhambar          #+#    #+#             */
-/*   Updated: 2026/09/30 18:01:49 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/10/05 19:55:14 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,6 +25,10 @@ void	lock_unlock(pthread_mutex_t *dongle1, pthread_mutex_t *dongle2, int to_lock
 {
 	if (to_lock != 0)
 	{
+		// pthread_mutex_lock(&data->all_data->heap->key); // ???
+		// pthread_mutex_unlock(&data->all_data->heap->key); // ???
+		
+		
 		pthread_mutex_lock(dongle1);
 		pthread_mutex_lock(dongle2);
 		printf("%ld %d has taken a dongle\n",
@@ -48,11 +52,23 @@ void	compile(prog_meta *data)
 			% data->all_data->all_args.number_of_coders]);
 	dongle2 = (&data->all_data->dongles[(data->id + 1)
 			% data->all_data->all_args.number_of_coders]);
+			
+	insert(data->all_data->heap, *data);
+			
+	data->all_data->unavailable_dongles[data->id + 0] = 0;
+	data->all_data->unavailable_dongles[data->id + 1] = 0;
+	if (data->all_data->unavailable_dongles[data->id + 0] == 0 ||
+		data->all_data->unavailable_dongles[data->id + 1] == 0)
+	{
+		pthread_cond_wait		
+	}
 	lock_unlock(dongle1, dongle2, 1, data);
 	printf("%ld %d is compiling\n", show_time(&data->all_data->start), (data->id + 1));
 	data->last_compile_time = show_time(&data->all_data->start);
 	usleep(data->all_data->all_args.time_to_compile * 1000);
 	usleep(data->all_data->all_args.dongle_cooldown * 1000); // COOLDOWN
+	data->all_data->unavailable_dongles[data->id + 0] = 1;
+	data->all_data->unavailable_dongles[data->id + 1] = 1;
 	lock_unlock(dongle1, dongle2, 0, data);
 }
 
@@ -70,7 +86,6 @@ void	*programmer(void *arg)
 {
 	prog_meta		*data;
 	int				i;
-	long int		last_compile_time;
 
 	data = (prog_meta *)arg;
 	i = 0;

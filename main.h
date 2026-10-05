@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/11 18:32:09 by anhambar          #+#    #+#             */
-/*   Updated: 2026/09/30 18:00:21 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/10/05 19:42:17 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,8 +17,9 @@
 #include <sys/time.h>
 #include <string.h>
 
-typedef struct programmer	prog_meta;
-typedef struct data			meta;
+typedef struct programmer		prog_meta;
+typedef struct data				meta;
+typedef struct priority_queue	heap_ds;
 
 typedef struct arguments
 {
@@ -38,6 +39,8 @@ typedef struct data
 	args			all_args;
 	struct timeval	start;
 	pthread_mutex_t	*dongles;
+	heap_ds			*heap;
+	int				*unavailable_dongles;
 }	meta;
 
 typedef struct programmer
@@ -51,9 +54,11 @@ typedef struct programmer
 
 typedef struct priority_queue
 {
-	prog_meta	*programmers;
-	int			capacity;
-	int			size;
+	prog_meta		*programmers;
+	int				capacity;
+	int				size;
+	pthread_mutex_t key;
+	pthread_cond_t	queue;
 }	heap_ds;
 
 void			create_programmers(int number_of_coders, meta *alldata);

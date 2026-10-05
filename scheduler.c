@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/30 16:04:38 by anhambar          #+#    #+#             */
-/*   Updated: 2026/09/30 18:03:11 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/10/05 18:42:34 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,15 +25,12 @@ void prioritize(meta *all_data)
 	int	i;
 
 	i = 0;
-	if (strcmp(all_data->all_args.scheduler, "fifo") == 0)
+	if (strcmp(all_data->all_args.scheduler, "edf") == 0)
 	{
 		while (i < all_data->all_args.number_of_coders)
 		{
-			
+			all_data->pm[i].priority = all_data->pm[i].last_compile_time + all_data->all_args.time_to_burnout;
+			i++;
 		}
-	}
-	else if (strcmp(all_data->all_args.scheduler, "edf") == 0)
-	{
-		printf("edf");
 	}
 }

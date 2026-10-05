@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/09 16:47:45 by anhambar          #+#    #+#             */
-/*   Updated: 2026/09/30 18:00:26 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/10/05 19:35:54 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -56,18 +56,18 @@ args	init_args(void)
 	arguments.time_to_refactor = 100;
 	arguments.number_of_compiles_required = 2;
 	arguments.dongle_cooldown = 100;
-	arguments.scheduler = "fifo";
+	arguments.scheduler = "edf";
 	return (arguments);
 }
 
 int	main(void)
 {
 	struct timeval	start;
-	prog_meta		*progs;
 	int				i;
 	pthread_mutex_t	*dongles;
 	meta			all_data;
 	args			arguments;
+	heap_ds			*heap;
 
 	gettimeofday(&start, NULL);
 	all_data.start = start;
@@ -75,8 +75,11 @@ int	main(void)
 	dongles = create_dongles(arguments.number_of_coders);
 	all_data.dongles = dongles;
 	all_data.all_args = arguments;
+	all_data.unavailable_dongles = malloc(sizeof(int) * arguments.dongle_cooldown);
+	memset(all_data.unavailable_dongles, 1, sizeof(int));
+	heap = create_heap(&all_data);
 	create_programmers(arguments.number_of_coders, &all_data);
-	progs = all_data.pm;
+	all_data.heap = heap;
 	i = 0;
 	while (i < all_data.all_args.number_of_coders)
 	{

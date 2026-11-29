@@ -20,17 +20,8 @@ void scheduler(meta *all_data)
 	}
 }
 
-void prioritize(meta *all_data)
+void prioritize(prog_meta *prog)
 {
-	int	i;
-
-	i = 0;
-	if (strcmp(all_data->all_args.scheduler, "edf") == 0)
-	{
-		while (i < all_data->all_args.number_of_coders)
-		{
-			all_data->pm[i].priority = all_data->pm[i].last_compile_time + all_data->all_args.time_to_burnout;
-			i++;
-		}
-	}
+	if (strcmp(prog->all_data->all_args.scheduler, "edf") == 0)
+		prog->priority = prog->last_compile_time + prog->all_data->all_args.time_to_burnout;
 }

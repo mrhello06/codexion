@@ -72,4 +72,5 @@ void			swap(prog_meta *a, prog_meta *b);
 heap_ds			*create_heap(meta *all_data);
 int				heapify_up(heap_ds *heap, int index);
 int				insert(heap_ds *heap, prog_meta el);
-void			prioritize(meta *all_data);
+prog_meta		pop(heap_ds *heap);
+void			prioritize(prog_meta *prog);

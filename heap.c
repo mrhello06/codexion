@@ -49,19 +49,18 @@ int	heapify_up(heap_ds *heap, int index)
 
 int	heapify_down(heap_ds *heap, int index)
 {
-	int	parent_index;
 	int	left_child_index;
 	int	right_child_index;
 	int	largest;
 
-	left_child_index = left_child(index);
-	right_child_index = right_child(index);
-	while (left_child_index < heap->size)
+	while (left_child(index) < heap->size)
 	{
+		left_child_index = left_child(index);
+		right_child_index = right_child(index);
 		largest = index;	
 		if (heap->programmers[left_child_index].priority > heap->programmers[largest].priority)
 			largest = left_child_index;
-		if (heap->programmers[right_child_index].priority > heap->programmers[largest].priority)
+		if (right_child_index < heap->size && heap->programmers[right_child_index].priority > heap->programmers[largest].priority)
 			largest = right_child_index;
 		if (largest != index)
 		{
@@ -80,7 +79,7 @@ int	insert(heap_ds *heap, prog_meta el)
 		return (0);
 	heap->programmers[heap->size] = el;
 	heap->size++;
-	heapify_up(heap, heap->size);
+	heapify_up(heap, heap->size - 1);
 	return (1);
 }
 

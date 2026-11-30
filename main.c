@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/09 16:47:45 by anhambar          #+#    #+#             */
-/*   Updated: 2026/10/05 19:35:54 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/11/30 18:24:47 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -40,6 +40,8 @@ void	create_programmers(int number_of_coders, meta *alldata)
 		(alldata->pm)[i].id = i;
 		(alldata->pm)[i].last_compile_time = 0;
 		(alldata->pm)[i].priority = 0;
+		(alldata->pm)[i].compiles_done = 0;
+		pthread_mutex_init(&(alldata->pm)[i].state_lock, NULL);
 		(alldata->pm)[i].all_data = alldata;
 		pthread_create(&((alldata->pm)[i].prog),
 			NULL, programmer, (void *)(&alldata->pm[i]));
@@ -47,7 +49,7 @@ void	create_programmers(int number_of_coders, meta *alldata)
 	}
 }
 
-int		*init_unavailable(int number_of_coders)
+int	*init_unavailable(int number_of_coders)
 {
 	int	*arr;
 	int	i;
@@ -68,8 +70,8 @@ args	init_args(void)
 {
 	args	arguments;
 
-	arguments.number_of_coders = 6;
-	arguments.time_to_burnout = 5000;
+	arguments.number_of_coders = 15;
+	arguments.time_to_burnout = 1200;
 	arguments.time_to_compile = 100;
 	arguments.time_to_debug = 100;
 	arguments.time_to_refactor = 100;
@@ -77,6 +79,74 @@ args	init_args(void)
 	arguments.dongle_cooldown = 100;
 	arguments.scheduler = "edf";
 	return (arguments);
+}
+
+int	are_finished(meta *all_data)
+{
+	int	i;
+	int	temp;
+	int	compiles_required;
+
+	i = 0;
+	temp = -1;
+	compiles_required = all_data->all_args.number_of_compiles_required;
+	while (i < all_data->all_args.number_of_coders)
+	{
+		pthread_mutex_lock(&all_data->pm[i].state_lock);
+		if (all_data->pm[i].compiles_done < compiles_required)
+			temp = 0;
+		pthread_mutex_unlock(&all_data->pm[i].state_lock);
+		if (temp == 0)
+			return (temp);
+		i++;
+	}
+	return (1);
+}
+
+int	check_burnout(meta *all_data, int i)
+{
+	long	elapsed;
+	int		done;
+
+	pthread_mutex_lock(&all_data->pm[i].state_lock);
+	elapsed = show_time(&all_data->start) - all_data->pm[i].last_compile_time;
+	done = all_data->pm[i].compiles_done
+		>= all_data->all_args.number_of_compiles_required;
+	pthread_mutex_unlock(&all_data->pm[i].state_lock);
+	if (!done && elapsed >= all_data->all_args.time_to_burnout)
+	{
+		pthread_mutex_lock(&all_data->stop_lock);
+		all_data->stop = 1;
+		printf("%ld %d burned out\n", show_time(&all_data->start), i + 1);
+		pthread_mutex_unlock(&all_data->stop_lock);
+		pthread_mutex_lock(&all_data->heap->key);
+		pthread_cond_broadcast(&all_data->heap->queue);
+		pthread_mutex_unlock(&all_data->heap->key);
+		return (1);
+	}
+	return (0);
+}
+
+void	*monitor(void *arg)
+{
+	meta	*all_data;
+	int		i;
+
+	all_data = (meta *)arg;
+	while (are_finished(all_data) == 0)
+	{
+		i = 0;
+		while (i < all_data->all_args.number_of_coders)
+		{
+			if (check_burnout(all_data, i) == 1)
+			{
+				return (NULL);
+			}
+			i++;
+		}
+		usleep(1000);
+	}
+	return (NULL);
 }
 
 int	main(void)
@@ -94,20 +164,29 @@ int	main(void)
 	dongles = create_dongles(arguments.number_of_coders);
 	all_data.dongles = dongles;
 	all_data.all_args = arguments;
-
+	pthread_mutex_init(&(all_data.stop_lock), NULL);
+	all_data.stop = 0;
 	all_data.unavailable_dongles = init_unavailable(
 			all_data.all_args.number_of_coders);
 	heap = create_heap(&all_data);
 	create_programmers(arguments.number_of_coders, &all_data);
+	pthread_create(&all_data.monitoring,
+		NULL, monitor, (void *)(&all_data));
+	pthread_join(all_data.monitoring, NULL);
 	i = 0;
 	while (i < all_data.all_args.number_of_coders)
 	{
-		pthread_join((all_data.pm)[i].prog, NULL);
+		pthread_mutex_destroy(&dongles[i]);
+		pthread_mutex_destroy(&all_data.pm[i].state_lock);
 		i++;
 	}
-	printf("PRINTING LAST COMPILE TIMES\n");
-	scheduler(&all_data);
+	pthread_mutex_destroy(&all_data.stop_lock);
+	pthread_mutex_destroy(&heap->key);
+	pthread_cond_destroy(&heap->queue);
 	free(dongles);
+	free(all_data.unavailable_dongles);
 	free(all_data.pm);
+	free(heap->programmers);
+	free(heap);
 	return (0);
 }

@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/11 18:32:09 by anhambar          #+#    #+#             */
-/*   Updated: 2026/10/05 19:42:17 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/11/30 17:46:54 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,21 +35,26 @@ typedef struct arguments
 
 typedef struct data
 {
+	pthread_t		monitoring;
 	prog_meta		*pm;
 	args			all_args;
 	struct timeval	start;
 	pthread_mutex_t	*dongles;
 	heap_ds			*heap;
 	int				*unavailable_dongles;
+	int				stop; // <-new
+	pthread_mutex_t	stop_lock; /// <- new
 }	meta;
 
 typedef struct programmer
 {
-	pthread_t	prog;
-	int			id;
-	long int	last_compile_time;
-	meta		*all_data;
-	int			priority;
+	pthread_t		prog;
+	int				id;
+	long int		last_compile_time;
+	meta			*all_data;
+	int				priority;
+	int				compiles_done; // <- new
+	pthread_mutex_t	state_lock; // <- new
 }	prog_meta;
 
 typedef struct priority_queue
@@ -74,3 +79,4 @@ int				heapify_up(heap_ds *heap, int index);
 int				insert(heap_ds *heap, prog_meta el);
 prog_meta		pop(heap_ds *heap);
 void			prioritize(prog_meta *prog);
+long			show_time(struct timeval *start_time);

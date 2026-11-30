@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/11 20:01:20 by anhambar          #+#    #+#             */
-/*   Updated: 2026/11/30 18:21:52 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/11/30 19:23:09 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -109,6 +109,8 @@ void	compile(prog_meta *data)
 	dongle2 = (&data->all_data->dongles[(data->id + 1)
 			% number_of_coders]);
 	take_dongles(dongle1, dongle2, data);
+	if (is_stopped(data->all_data))
+		return ;
 	print_status(data, "is compiling");
 	pthread_mutex_lock(&data->state_lock);
 	data->last_compile_time = show_time(&data->all_data->start);
@@ -117,12 +119,14 @@ void	compile(prog_meta *data)
 	pthread_mutex_lock(&data->state_lock);
 	data->compiles_done++;
 	pthread_mutex_unlock(&data->state_lock);
-	usleep(data->all_data->all_args.dongle_cooldown * 1000);
+	usleep(data->all_data->all_args.dongle_cooldown * 1000); // !!NEED TO FIX COOLDOWN!!
 	put_dongles(dongle1, dongle2, data);
 }
 
 void	chores(prog_meta *data, char *chore)
 {
+	if (is_stopped(data->all_data))
+		return ;
 	print_status(data, chore);
 	if (strcmp(chore, "debugging") == 0)
 		usleep(data->all_data->all_args.time_to_debug * 1000);

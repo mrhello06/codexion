@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/11 18:32:09 by anhambar          #+#    #+#             */
-/*   Updated: 2026/11/30 17:46:54 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/11/30 18:28:32 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -43,7 +43,7 @@ typedef struct data
 	heap_ds			*heap;
 	int				*unavailable_dongles;
 	int				stop; // <-new
-	pthread_mutex_t	stop_lock; /// <- new
+	pthread_mutex_t	stop_lock; // <- new
 }	meta;
 
 typedef struct programmer

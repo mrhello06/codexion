@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/11 20:01:20 by anhambar          #+#    #+#             */
-/*   Updated: 2026/11/30 19:24:55 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/11/30 19:25:33 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -127,7 +127,7 @@ void	chores(prog_meta *data, char *chore)
 {
 	if (is_stopped(data->all_data))
 		return ;
-	print_status(data, chore);
+	print_status(data, chore); //test ignore
 	if (strcmp(chore, "debugging") == 0)
 		usleep(data->all_data->all_args.time_to_debug * 1000);
 	else

@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/09 16:47:45 by anhambar          #+#    #+#             */
-/*   Updated: 2026/11/30 18:31:39 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/11/30 19:33:08 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -70,7 +70,7 @@ args	init_args(void)
 {
 	args	arguments;
 
-	arguments.number_of_coders = 15;
+	arguments.number_of_coders = 7;
 	arguments.time_to_burnout = 2300;
 	arguments.time_to_compile = 100;
 	arguments.time_to_debug = 100;

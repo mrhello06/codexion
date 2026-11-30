@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/11 20:01:20 by anhambar          #+#    #+#             */
-/*   Updated: 2026/11/30 19:23:09 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/11/30 19:24:55 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -120,7 +120,7 @@ void	compile(prog_meta *data)
 	data->compiles_done++;
 	pthread_mutex_unlock(&data->state_lock);
 	usleep(data->all_data->all_args.dongle_cooldown * 1000); // !!NEED TO FIX COOLDOWN!!
-	put_dongles(dongle1, dongle2, data);
+	put_dongles(dongle1, dongle2, data); //pp
 }
 
 void	chores(prog_meta *data, char *chore)

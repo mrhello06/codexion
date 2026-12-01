@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/09 16:47:45 by anhambar          #+#    #+#             */
-/*   Updated: 2026/12/01 19:16:03 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/12/01 19:53:43 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -95,7 +95,7 @@ int	main(int argc, char **argv)
 	gettimeofday(&start, NULL);
 	all_data.start = start;
 	if (parse(argc, argv, &arguments) == 0)
-		return (0);
+		return (1);
 	dongles = create_dongles(arguments.number_of_coders);
 	all_data.dongles = dongles;
 	all_data.all_args = arguments;

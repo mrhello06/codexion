@@ -1,1 +1,1 @@
-cc main.c programmer.c scheduler.c heap.c heap_helpers.c parsing.c helpers.c monitor.c -pthread -Wall -Wextra -Werror && ./a.out 10 23 200 200 200 10 400 fifo
+make && make clean

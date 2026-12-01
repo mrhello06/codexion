@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/09 16:47:45 by anhambar          #+#    #+#             */
-/*   Updated: 2026/11/30 19:33:08 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/12/01 17:48:59 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -66,20 +66,37 @@ int	*init_unavailable(int number_of_coders)
 	return (arr);
 }
 
-args	init_args(void)
+long	*init_cooldowns(int number_of_coders)
 {
-	args	arguments;
+	long	*arr;
+	int		i;
 
-	arguments.number_of_coders = 7;
-	arguments.time_to_burnout = 2300;
-	arguments.time_to_compile = 100;
-	arguments.time_to_debug = 100;
-	arguments.time_to_refactor = 100;
-	arguments.number_of_compiles_required = 2;
-	arguments.dongle_cooldown = 100;
-	arguments.scheduler = "edf";
-	return (arguments);
+	arr = malloc(sizeof(long) * number_of_coders);
+	if (!arr)
+		return (NULL);
+	i = 0;
+	while (i < number_of_coders)
+	{
+		arr[i] = 0;
+		i++;
+	}
+	return (arr);
 }
+
+// args	init_args(void)
+// {
+// 	args	arguments;
+
+// 	arguments.number_of_coders = 7;
+// 	arguments.time_to_burnout = 2300;
+// 	arguments.time_to_compile = 100;
+// 	arguments.time_to_debug = 100;
+// 	arguments.time_to_refactor = 100;
+// 	arguments.number_of_compiles_required = 2;
+// 	arguments.dongle_cooldown = 100;
+// 	arguments.scheduler = "edf";
+// 	return (arguments);
+// }
 
 int	are_finished(meta *all_data)
 {
@@ -149,7 +166,7 @@ void	*monitor(void *arg)
 	return (NULL);
 }
 
-int	main(void)
+int	main(int argc, char **argv)
 {
 	struct timeval	start;
 	int				i;
@@ -160,19 +177,29 @@ int	main(void)
 
 	gettimeofday(&start, NULL);
 	all_data.start = start;
-	arguments = init_args();
+	argc = 0;
+	if(parse(argv, &arguments) == 0)
+		return (0);
 	dongles = create_dongles(arguments.number_of_coders);
 	all_data.dongles = dongles;
 	all_data.all_args = arguments;
 	pthread_mutex_init(&(all_data.stop_lock), NULL);
 	all_data.stop = 0;
-	all_data.unavailable_dongles = init_unavailable(
-			all_data.all_args.number_of_coders);
+all_data.unavailable_dongles = init_unavailable(
+		all_data.all_args.number_of_coders);
+	all_data.cooldown_until = init_cooldowns(
+		all_data.all_args.number_of_coders);
 	heap = create_heap(&all_data);
 	create_programmers(arguments.number_of_coders, &all_data);
 	pthread_create(&all_data.monitoring,
 		NULL, monitor, (void *)(&all_data));
 	pthread_join(all_data.monitoring, NULL);
+	i = 0;
+	while (i < all_data.all_args.number_of_coders)
+	{
+		pthread_join(all_data.pm[i].prog, NULL);
+		i++;
+	}
 	i = 0;
 	while (i < all_data.all_args.number_of_coders)
 	{
@@ -188,5 +215,6 @@ int	main(void)
 	free(all_data.pm);
 	free(heap->programmers);
 	free(heap);
+	free(all_data.cooldown_until);
 	return (0);
 }

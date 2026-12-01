@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/11 18:32:09 by anhambar          #+#    #+#             */
-/*   Updated: 2026/11/30 18:28:32 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/12/01 17:48:33 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,6 +44,7 @@ typedef struct data
 	int				*unavailable_dongles;
 	int				stop; // <-new
 	pthread_mutex_t	stop_lock; // <- new
+	long			*cooldown_until; //<-new
 }	meta;
 
 typedef struct programmer
@@ -80,3 +81,4 @@ int				insert(heap_ds *heap, prog_meta el);
 prog_meta		pop(heap_ds *heap);
 void			prioritize(prog_meta *prog);
 long			show_time(struct timeval *start_time);
+int				parse(char **argv, args *arguments);

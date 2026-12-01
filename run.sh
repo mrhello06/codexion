@@ -1,1 +1,1 @@
-cc main.c programmer.c scheduler.c heap.c heap_helpers.c -pthread -Wall -Wextra -Werror && ./a.out && rm a.out
+cc main.c programmer.c scheduler.c heap.c heap_helpers.c parsing.c -pthread -Wall -Wextra -Werror && ./a.out 5 3000 200 200 200 10 400 ifo

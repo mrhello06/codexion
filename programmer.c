@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/11 20:01:20 by anhambar          #+#    #+#             */
-/*   Updated: 2026/11/30 19:25:33 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/12/01 17:32:43 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,6 +29,13 @@ int	is_stopped(meta *all_data)
 	stopped = all_data->stop;
 	pthread_mutex_unlock(&all_data->stop_lock);
 	return (stopped);
+}
+
+static void	wait_cooldown(prog_meta *data, long wait_until)
+{
+	while (!is_stopped(data->all_data)
+		&& show_time(&data->all_data->start) < wait_until)
+		usleep(500);
 }
 
 void	print_status(prog_meta *data, char *msg)
@@ -59,12 +66,15 @@ int	should_wait(prog_meta *data)
 
 void	take_dongles(pthread_mutex_t *d1, pthread_mutex_t *d2, prog_meta *data)
 {
-	int	number_of_coders;
+	int		n;
+	long	wait_until;
 
-	number_of_coders = data->all_data->all_args.number_of_coders;
+	n = data->all_data->all_args.number_of_coders;
 	pthread_mutex_lock(&data->all_data->heap->key);
+	pthread_mutex_lock(&data->state_lock);
 	prioritize(data);
 	insert(data->all_data->heap, *data);
+	pthread_mutex_unlock(&data->state_lock);
 	while (should_wait(data))
 		pthread_cond_wait(&data->all_data->heap->queue,
 			&data->all_data->heap->key);
@@ -75,8 +85,12 @@ void	take_dongles(pthread_mutex_t *d1, pthread_mutex_t *d2, prog_meta *data)
 	}
 	pop(data->all_data->heap);
 	data->all_data->unavailable_dongles[data->id + 0] = 0;
-	data->all_data->unavailable_dongles[(data->id + 1) % number_of_coders] = 0;
+	data->all_data->unavailable_dongles[(data->id + 1) % n] = 0;
+	wait_until = data->all_data->cooldown_until[data->id];
+	if (data->all_data->cooldown_until[(data->id + 1) % n] > wait_until)
+		wait_until = data->all_data->cooldown_until[(data->id + 1) % n];
 	pthread_mutex_unlock(&data->all_data->heap->key);
+	wait_cooldown(data, wait_until);
 	pthread_mutex_lock(d1);
 	pthread_mutex_lock(d2);
 	print_status(data, "has taken a dongle");
@@ -85,12 +99,17 @@ void	take_dongles(pthread_mutex_t *d1, pthread_mutex_t *d2, prog_meta *data)
 
 void	put_dongles(pthread_mutex_t *d1, pthread_mutex_t *d2, prog_meta *data)
 {
-	int	n;
+	int		n;
+	long	ready_at;
 
 	n = data->all_data->all_args.number_of_coders;
 	pthread_mutex_unlock(d1);
 	pthread_mutex_unlock(d2);
 	pthread_mutex_lock(&data->all_data->heap->key);
+	ready_at = show_time(&data->all_data->start)
+		+ data->all_data->all_args.dongle_cooldown;
+	data->all_data->cooldown_until[data->id] = ready_at;
+	data->all_data->cooldown_until[(data->id + 1) % n] = ready_at;
 	data->all_data->unavailable_dongles[data->id + 0] = 1;
 	data->all_data->unavailable_dongles[(data->id + 1) % n] = 1;
 	pthread_cond_broadcast(&data->all_data->heap->queue);
@@ -119,7 +138,6 @@ void	compile(prog_meta *data)
 	pthread_mutex_lock(&data->state_lock);
 	data->compiles_done++;
 	pthread_mutex_unlock(&data->state_lock);
-	usleep(data->all_data->all_args.dongle_cooldown * 1000); // !!NEED TO FIX COOLDOWN!!
 	put_dongles(dongle1, dongle2, data); //pp
 }
 
@@ -128,7 +146,7 @@ void	chores(prog_meta *data, char *chore)
 	if (is_stopped(data->all_data))
 		return ;
 	print_status(data, chore); //test ignore
-	if (strcmp(chore, "debugging") == 0)
+	if (strcmp(chore, "is debugging") == 0)
 		usleep(data->all_data->all_args.time_to_debug * 1000);
 	else
 		usleep(data->all_data->all_args.time_to_refactor * 1000);
@@ -145,8 +163,8 @@ void	*programmer(void *arg)
 		&& !is_stopped(data->all_data))
 	{
 		compile(data);
-		chores(data, "debugging");
-		chores(data, "refactoring");
+		chores(data, "is debugging");
+		chores(data, "is refactoring");
 		i++;
 	}
 	return (NULL);

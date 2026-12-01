@@ -6,15 +6,34 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 16:32:06 by anhambar          #+#    #+#             */
-/*   Updated: 2026/12/01 17:50:19 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/12/01 19:03:34 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "main.h"
 
-int	parse(char **argv, args *arguments)
+static int	is_num(char *s)
 {
+	int	i;
 
+	if (*s == '+')
+		s++;
+	i = 0;
+	if (!s[i])
+		return (0);
+	while (s[i])
+	{
+		if (s[i] < '0' || s[i] > '9')
+			return (0);
+		i++;
+	}
+	if (i > 10 || (i == 10 && strcmp(s, "2147483647") > 0))
+		return (0);
+	return (1);
+}
+
+void	valuate(char **argv, args *arguments)
+{
 	arguments->number_of_coders = atoi(argv[1]);
 	arguments->time_to_burnout = atoi(argv[2]);
 	arguments->time_to_compile = atoi(argv[3]);
@@ -22,14 +41,33 @@ int	parse(char **argv, args *arguments)
 	arguments->time_to_refactor = atoi(argv[5]);
 	arguments->number_of_compiles_required = atoi(argv[6]);
 	arguments->dongle_cooldown = atoi(argv[7]);
-	if (strcmp("fifo", argv[8]) == 0 || strcmp("edf", argv[8]) == 0)
+	arguments->scheduler = argv[8];
+}
+
+int	parse(int argc, char **argv, args *arguments)
+{
+	int	i;
+
+	if (argc != 9)
 	{
-		arguments->scheduler = argv[8];
-	}
-	else
-	{
-		printf("INVALID SCHEDULER\n");
+		fprintf(stderr, "Error: Wrong amount of arguments\n");
 		return (0);
 	}
+	i = 1;
+	while (i <= 7)
+	{
+		if (!is_num(argv[i]) || atoi(argv[1]) == 0)
+		{
+			fprintf(stderr, "Error: Invalid Parameter '%s'\n", argv[i]);
+			return (0);
+		}
+		i++;
+	}
+	if (!(strcmp("fifo", argv[8]) == 0 || strcmp("edf", argv[8]) == 0))
+	{
+		fprintf(stderr, "Error: Invalid Scheduler\n");
+		return (0);
+	}
+	valuate(argv, arguments);
 	return (1);
 }

@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/11 18:32:09 by anhambar          #+#    #+#             */
-/*   Updated: 2026/12/01 17:48:33 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/12/01 19:12:29 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -63,7 +63,7 @@ typedef struct priority_queue
 	prog_meta		*programmers;
 	int				capacity;
 	int				size;
-	pthread_mutex_t key;
+	pthread_mutex_t	key;
 	pthread_cond_t	queue;
 }	heap_ds;
 
@@ -81,4 +81,11 @@ int				insert(heap_ds *heap, prog_meta el);
 prog_meta		pop(heap_ds *heap);
 void			prioritize(prog_meta *prog);
 long			show_time(struct timeval *start_time);
-int				parse(char **argv, args *arguments);
+int				parse(int argc, char **argv, args *arguments);
+int				is_stopped(meta *all_data);
+void			wait_cooldown(prog_meta *data, long wait_until);
+void			print_status(prog_meta *data, char *msg);
+int				should_wait(prog_meta *data);
+int				are_finished(meta *all_data);
+int				check_burnout(meta *all_data, int i);
+void			*monitor(void *arg);

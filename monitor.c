@@ -6,13 +6,13 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 19:11:51 by anhambar          #+#    #+#             */
-/*   Updated: 2026/12/01 19:16:15 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/12/02 16:21:32 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "main.h"
 
-int	are_finished(meta *all_data)
+int	are_finished(t_meta *all_data)
 {
 	int	i;
 	int	temp;
@@ -34,7 +34,7 @@ int	are_finished(meta *all_data)
 	return (1);
 }
 
-int	check_burnout(meta *all_data, int i)
+int	check_burnout(t_meta *all_data, int i)
 {
 	long	elapsed;
 	int		done;
@@ -60,10 +60,10 @@ int	check_burnout(meta *all_data, int i)
 
 void	*monitor(void *arg)
 {
-	meta	*all_data;
+	t_meta	*all_data;
 	int		i;
 
-	all_data = (meta *)arg;
+	all_data = (t_meta *)arg;
 	while (are_finished(all_data) == 0)
 	{
 		i = 0;

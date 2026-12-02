@@ -6,13 +6,13 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/30 16:04:38 by anhambar          #+#    #+#             */
-/*   Updated: 2026/12/01 18:56:27 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/12/02 16:22:25 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "main.h"
 
-void	prioritize(prog_meta *prog)
+void	prioritize(t_prog_meta *prog)
 {
 	int		burnout_time;
 	char	*scheduler;

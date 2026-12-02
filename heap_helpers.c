@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/30 17:37:34 by anhambar          #+#    #+#             */
-/*   Updated: 2026/11/30 18:04:08 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/12/02 16:18:59 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,9 +27,9 @@ int	right_child(int i)
 	return ((2 * i) + 2);
 }
 
-void	swap(prog_meta *a, prog_meta *b)
+void	swap(t_prog_meta *a, t_prog_meta *b)
 {
-	prog_meta	temp;
+	t_prog_meta	temp;
 
 	temp = *a;
 	*a = *b;

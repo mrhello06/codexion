@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/11 18:32:09 by anhambar          #+#    #+#             */
-/*   Updated: 2026/12/01 19:12:29 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/12/02 16:41:29 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,9 +17,9 @@
 #include <sys/time.h>
 #include <string.h>
 
-typedef struct programmer		prog_meta;
-typedef struct data				meta;
-typedef struct priority_queue	heap_ds;
+typedef struct programmer		t_prog_meta;
+typedef struct data				t_meta;
+typedef struct priority_queue	t_heap_ds;
 
 typedef struct arguments
 {
@@ -31,61 +31,68 @@ typedef struct arguments
 	int		number_of_compiles_required;
 	int		dongle_cooldown;
 	char	*scheduler;
-}	args;
+}	t_args;
 
 typedef struct data
 {
 	pthread_t		monitoring;
-	prog_meta		*pm;
-	args			all_args;
+	t_prog_meta		*pm;
+	t_args			all_args;
 	struct timeval	start;
 	pthread_mutex_t	*dongles;
-	heap_ds			*heap;
+	t_heap_ds		*heap;
 	int				*unavailable_dongles;
 	int				stop; // <-new
 	pthread_mutex_t	stop_lock; // <- new
 	long			*cooldown_until; //<-new
-}	meta;
+}	t_meta;
 
 typedef struct programmer
 {
 	pthread_t		prog;
 	int				id;
 	long int		last_compile_time;
-	meta			*all_data;
+	t_meta			*all_data;
 	int				priority;
 	int				compiles_done; // <- new
 	pthread_mutex_t	state_lock; // <- new
-}	prog_meta;
+}	t_prog_meta;
 
 typedef struct priority_queue
 {
-	prog_meta		*programmers;
+	t_prog_meta		*programmers;
 	int				capacity;
 	int				size;
 	pthread_mutex_t	key;
 	pthread_cond_t	queue;
-}	heap_ds;
+}	t_heap_ds;
 
-void			create_programmers(int number_of_coders, meta *alldata);
+void			create_programmers(int number_of_coders, t_meta *alldata);
 pthread_mutex_t	*create_dongles(int number_of_coders);
 void			*programmer(void *arg);
-void			scheduler(meta *all_data);
+void			scheduler(t_meta *all_data);
 int				parent(int i);
 int				left_child(int i);
 int				right_child(int i);
-void			swap(prog_meta *a, prog_meta *b);
-heap_ds			*create_heap(meta *all_data);
-int				heapify_up(heap_ds *heap, int index);
-int				insert(heap_ds *heap, prog_meta el);
-prog_meta		pop(heap_ds *heap);
-void			prioritize(prog_meta *prog);
+void			swap(t_prog_meta *a, t_prog_meta *b);
+t_heap_ds		*create_heap(t_meta *all_data);
+int				heapify_up(t_heap_ds *heap, int index);
+int				insert(t_heap_ds *heap, t_prog_meta el);
+t_prog_meta		pop(t_heap_ds *heap);
+void			prioritize(t_prog_meta *prog);
 long			show_time(struct timeval *start_time);
-int				parse(int argc, char **argv, args *arguments);
-int				is_stopped(meta *all_data);
-void			wait_cooldown(prog_meta *data, long wait_until);
-void			print_status(prog_meta *data, char *msg);
-int				should_wait(prog_meta *data);
-int				are_finished(meta *all_data);
-int				check_burnout(meta *all_data, int i);
+int				parse(int argc, char **argv, t_args *arguments);
+int				is_stopped(t_meta *all_data);
+void			wait_cooldown(t_prog_meta *data, long wait_until);
+void			print_status(t_prog_meta *data, char *msg);
+int				should_wait(t_prog_meta *data);
+int				are_finished(t_meta *all_data);
+int				check_burnout(t_meta *all_data, int i);
 void			*monitor(void *arg);
+void			take_dongles(pthread_mutex_t *d1,
+					pthread_mutex_t *d2, t_prog_meta *data);
+void			put_dongles(pthread_mutex_t *d1,
+					pthread_mutex_t *d2, t_prog_meta *data);
+int				*init_unavailable(int number_of_coders);
+long			*init_cooldowns(int number_of_coders);
+t_heap_ds		*init_all(t_meta *all_data, t_args arguments);

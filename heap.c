@@ -6,21 +6,21 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/30 17:11:35 by anhambar          #+#    #+#             */
-/*   Updated: 2026/11/30 18:12:19 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/12/02 16:23:16 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "main.h"
 
-heap_ds	*create_heap(meta *all_data)
+t_heap_ds	*create_heap(t_meta *all_data)
 {
-	heap_ds	*heap;
-	int		capacity;
+	t_heap_ds	*heap;
+	int			capacity;
 
 	capacity = all_data->all_args.number_of_coders;
-	heap = (heap_ds *)malloc(sizeof(heap_ds));
+	heap = (t_heap_ds *)malloc(sizeof(t_heap_ds));
 	heap->capacity = all_data->all_args.number_of_coders;
-	heap->programmers = (prog_meta *)malloc(capacity * sizeof(prog_meta));
+	heap->programmers = (t_prog_meta *)malloc(capacity * sizeof(t_prog_meta));
 	heap->size = 0;
 	pthread_mutex_init(&heap->key, NULL);
 	pthread_cond_init(&heap->queue, NULL);
@@ -28,7 +28,7 @@ heap_ds	*create_heap(meta *all_data)
 	return (heap);
 }
 
-int	heapify_up(heap_ds *heap, int index)
+int	heapify_up(t_heap_ds *heap, int index)
 {
 	int	parent_index;
 	int	par_pr;
@@ -50,7 +50,7 @@ int	heapify_up(heap_ds *heap, int index)
 	return (1);
 }
 
-int	heapify_down(heap_ds *heap, int index)
+int	heapify_down(t_heap_ds *heap, int index)
 {
 	int	left_i;
 	int	right_i;
@@ -79,7 +79,7 @@ int	heapify_down(heap_ds *heap, int index)
 	return (1);
 }
 
-int	insert(heap_ds *heap, prog_meta el)
+int	insert(t_heap_ds *heap, t_prog_meta el)
 {
 	if (heap->size >= heap->capacity)
 		return (0);
@@ -89,13 +89,13 @@ int	insert(heap_ds *heap, prog_meta el)
 	return (1);
 }
 
-prog_meta	pop(heap_ds *heap)
+t_prog_meta	pop(t_heap_ds *heap)
 {
-	prog_meta	poping;
+	t_prog_meta	poping;
 
 	if (heap->size <= 0)
 	{
-		memset(&poping, 0, sizeof(prog_meta));
+		memset(&poping, 0, sizeof(t_prog_meta));
 		poping.priority = -1;
 		return (poping);
 	}

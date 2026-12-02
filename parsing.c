@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 16:32:06 by anhambar          #+#    #+#             */
-/*   Updated: 2026/12/01 19:52:36 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/12/02 16:21:46 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,7 +32,7 @@ static int	is_num(char *s)
 	return (1);
 }
 
-void	valuate(char **argv, args *arguments)
+void	valuate(char **argv, t_args *arguments)
 {
 	arguments->number_of_coders = atoi(argv[1]);
 	arguments->time_to_burnout = atoi(argv[2]);
@@ -44,7 +44,7 @@ void	valuate(char **argv, args *arguments)
 	arguments->scheduler = argv[8];
 }
 
-int	parse(int argc, char **argv, args *arguments)
+int	parse(int argc, char **argv, t_args *arguments)
 {
 	int	i;
 

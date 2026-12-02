@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 19:07:36 by anhambar          #+#    #+#             */
-/*   Updated: 2026/12/01 19:08:12 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/12/02 16:20:22 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,7 +21,7 @@ long	show_time(struct timeval *start_time)
 		+ (current.tv_usec - (*start_time).tv_usec) / 1000);
 }
 
-int	is_stopped(meta *all_data)
+int	is_stopped(t_meta *all_data)
 {
 	int	stopped;
 
@@ -31,14 +31,14 @@ int	is_stopped(meta *all_data)
 	return (stopped);
 }
 
-void	wait_cooldown(prog_meta *data, long wait_until)
+void	wait_cooldown(t_prog_meta *data, long wait_until)
 {
 	while (!is_stopped(data->all_data)
 		&& show_time(&data->all_data->start) < wait_until)
 		usleep(500);
 }
 
-void	print_status(prog_meta *data, char *msg)
+void	print_status(t_prog_meta *data, char *msg)
 {
 	pthread_mutex_lock(&data->all_data->stop_lock);
 	if (!data->all_data->stop)
@@ -47,7 +47,7 @@ void	print_status(prog_meta *data, char *msg)
 	pthread_mutex_unlock(&data->all_data->stop_lock);
 }
 
-int	should_wait(prog_meta *data)
+int	should_wait(t_prog_meta *data)
 {
 	int	n;
 

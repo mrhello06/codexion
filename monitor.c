@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 19:11:51 by anhambar          #+#    #+#             */
-/*   Updated: 2026/12/02 16:21:32 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/12/02 18:52:44 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -70,9 +70,7 @@ void	*monitor(void *arg)
 		while (i < all_data->all_args.number_of_coders)
 		{
 			if (check_burnout(all_data, i) == 1)
-			{
 				return (NULL);
-			}
 			i++;
 		}
 		usleep(1000);

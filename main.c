@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/09 16:47:45 by anhambar          #+#    #+#             */
-/*   Updated: 2026/12/02 16:50:28 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/12/02 18:24:48 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -66,6 +66,9 @@ int	main(int argc, char **argv)
 	if (parse(argc, argv, &arguments) == 0)
 		return (1);
 	heap = init_all(&all_data, arguments);
+	if (!heap || !all_data.dongles || !all_data.unavailable_dongles
+		|| !all_data.cooldown_until)
+		return (1);
 	gettimeofday(&all_data.start, NULL);
 	create_programmers(arguments.number_of_coders, &all_data);
 	pthread_create(&all_data.monitoring,

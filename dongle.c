@@ -6,11 +6,28 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/02 16:12:29 by anhambar          #+#    #+#             */
-/*   Updated: 2026/12/02 16:58:38 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/12/02 19:01:56 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "main.h"
+
+void	print_compile(t_prog_meta *data)
+{
+	t_meta	*all;
+	long	now;
+
+	all = data->all_data;
+	pthread_mutex_lock(&all->stop_lock);
+	if (!all->stop)
+	{
+		now = show_time(&all->start);
+		printf("%ld %d has taken a dongle\n", now, data->id + 1);
+		printf("%ld %d has taken a dongle\n", now, data->id + 1);
+		printf("%ld %d is compiling\n", now, data->id + 1);
+	}
+	pthread_mutex_unlock(&all->stop_lock);
+}
 
 pthread_mutex_t	*create_dongles(int number_of_coders)
 {
@@ -27,12 +44,12 @@ pthread_mutex_t	*create_dongles(int number_of_coders)
 	return (dongles);
 }
 
-void	acquire_dongles(pthread_mutex_t *d1, pthread_mutex_t *d2,
+int	acquire_dongles(pthread_mutex_t *d1, pthread_mutex_t *d2,
 				t_prog_meta *data, long wait_until)
 {
 	wait_cooldown(data, wait_until);
 	if (is_stopped(data->all_data))
-		return ;
+		return (0);
 	if (d1 < d2)
 	{
 		pthread_mutex_lock(d1);
@@ -43,11 +60,11 @@ void	acquire_dongles(pthread_mutex_t *d1, pthread_mutex_t *d2,
 		pthread_mutex_lock(d2);
 		pthread_mutex_lock(d1);
 	}
-	print_status(data, "has taken a dongle");
-	print_status(data, "has taken a dongle");
+	print_compile(data);
+	return (1);
 }
 
-void	take_dongles(pthread_mutex_t *d1,
+int	take_dongles(pthread_mutex_t *d1,
 	pthread_mutex_t *d2, t_prog_meta *data)
 {
 	int		n;
@@ -65,16 +82,16 @@ void	take_dongles(pthread_mutex_t *d1,
 	if (is_stopped(data->all_data))
 	{
 		pthread_mutex_unlock(&data->all_data->heap->key);
-		return ;
+		return (0);
 	}
-	pop(data->all_data->heap);
+	remove_from_heap(data->all_data->heap, data);
 	data->all_data->unavailable_dongles[data->id + 0] = 0;
 	data->all_data->unavailable_dongles[(data->id + 1) % n] = 0;
 	wait_until = data->all_data->cooldown_until[data->id];
 	if (data->all_data->cooldown_until[(data->id + 1) % n] > wait_until)
 		wait_until = data->all_data->cooldown_until[(data->id + 1) % n];
 	pthread_mutex_unlock(&data->all_data->heap->key);
-	acquire_dongles(d1, d2, data, wait_until);
+	return (acquire_dongles(d1, d2, data, wait_until));
 }
 
 void	put_dongles(pthread_mutex_t *d1, pthread_mutex_t *d2, t_prog_meta *data)

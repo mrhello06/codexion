@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 19:07:36 by anhambar          #+#    #+#             */
-/*   Updated: 2026/12/02 17:01:59 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/12/02 19:01:00 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -59,7 +59,7 @@ int	should_wait(t_prog_meta *data)
 	if (data->all_data->unavailable_dongles[data->id] == 0
 		|| data->all_data->unavailable_dongles[(data->id + 1) % n] == 0)
 		return (1);
-	if (data->all_data->heap->programmers[0]->id != data->id)
+	if (has_neighbor_priority(data))
 		return (1);
 	return (0);
 }

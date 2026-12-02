@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 16:32:06 by anhambar          #+#    #+#             */
-/*   Updated: 2026/12/02 16:21:46 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/12/02 18:53:26 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,6 +17,8 @@ static int	is_num(char *s)
 	int	i;
 
 	if (*s == '+')
+		s++;
+	while (*s == '0' && s[1])
 		s++;
 	i = 0;
 	if (!s[i])
@@ -56,7 +58,8 @@ int	parse(int argc, char **argv, t_args *arguments)
 	i = 1;
 	while (i <= 7)
 	{
-		if (!is_num(argv[i]) || atoi(argv[1]) == 0)
+		if (!is_num(argv[i]) || (i == 1 && atoi(argv[i]) == 0)
+			|| (i == 6 && atoi(argv[i]) == 0))
 		{
 			fprintf(stderr, "Error: Invalid Parameter '%s'\n", argv[i]);
 			return (0);

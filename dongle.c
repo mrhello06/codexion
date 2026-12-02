@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/02 16:12:29 by anhambar          #+#    #+#             */
-/*   Updated: 2026/12/02 16:45:45 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/12/02 16:58:38 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -57,7 +57,7 @@ void	take_dongles(pthread_mutex_t *d1,
 	pthread_mutex_lock(&data->all_data->heap->key);
 	pthread_mutex_lock(&data->state_lock);
 	prioritize(data);
-	insert(data->all_data->heap, *data);
+	insert(data->all_data->heap, data);
 	pthread_mutex_unlock(&data->state_lock);
 	while (should_wait(data))
 		pthread_cond_wait(&data->all_data->heap->queue,

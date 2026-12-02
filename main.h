@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/11 18:32:09 by anhambar          #+#    #+#             */
-/*   Updated: 2026/12/02 16:41:29 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/12/02 17:04:35 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -60,7 +60,7 @@ typedef struct programmer
 
 typedef struct priority_queue
 {
-	t_prog_meta		*programmers;
+	t_prog_meta		**programmers;
 	int				capacity;
 	int				size;
 	pthread_mutex_t	key;
@@ -74,11 +74,11 @@ void			scheduler(t_meta *all_data);
 int				parent(int i);
 int				left_child(int i);
 int				right_child(int i);
-void			swap(t_prog_meta *a, t_prog_meta *b);
+void			swap(t_prog_meta **a, t_prog_meta **b);
 t_heap_ds		*create_heap(t_meta *all_data);
 int				heapify_up(t_heap_ds *heap, int index);
-int				insert(t_heap_ds *heap, t_prog_meta el);
-t_prog_meta		pop(t_heap_ds *heap);
+int				insert(t_heap_ds *heap, t_prog_meta *el);
+t_prog_meta		*pop(t_heap_ds *heap);
 void			prioritize(t_prog_meta *prog);
 long			show_time(struct timeval *start_time);
 int				parse(int argc, char **argv, t_args *arguments);

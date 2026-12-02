@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/09 16:47:45 by anhambar          #+#    #+#             */
-/*   Updated: 2026/12/02 16:45:32 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/12/02 16:50:28 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -53,6 +53,7 @@ void	free_all(t_meta *all_data, t_heap_ds *heap)
 	free(heap->programmers);
 	free(heap);
 	free(all_data->cooldown_until);
+	free(all_data->dongles);
 }
 
 int	main(int argc, char **argv)

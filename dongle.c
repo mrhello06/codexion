@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/02 16:12:29 by anhambar          #+#    #+#             */
-/*   Updated: 2026/12/02 16:23:47 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/12/02 16:45:45 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -77,7 +77,7 @@ void	take_dongles(pthread_mutex_t *d1,
 	acquire_dongles(d1, d2, data, wait_until);
 }
 
-void	put_dongles(pthread_mutex_t *d1, pthread_mutex_t *d2, prog_meta *data)
+void	put_dongles(pthread_mutex_t *d1, pthread_mutex_t *d2, t_prog_meta *data)
 {
 	int		n;
 	long	ready_at;

@@ -12,7 +12,8 @@ SRCS		= main.c \
 			  heap.c \
 			  heap_helpers.c \
 			  helpers.c \
-			  dongle.c
+			  dongle.c \
+			  initializations.c \
 
 OBJS		= $(SRCS:.c=.o)
 DEPS		= $(SRCS:.c=.d)

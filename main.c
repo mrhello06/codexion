@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/09 16:47:45 by anhambar          #+#    #+#             */
-/*   Updated: 2026/12/02 16:41:52 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/12/02 16:45:32 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,7 +41,7 @@ void	free_all(t_meta *all_data, t_heap_ds *heap)
 	i = 0;
 	while (i < all_data->all_args.number_of_coders)
 	{
-		pthread_mutex_destroy(&dongles[i]);
+		pthread_mutex_destroy(&all_data->dongles[i]);
 		pthread_mutex_destroy(&all_data->pm[i].state_lock);
 		i++;
 	}

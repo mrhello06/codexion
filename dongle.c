@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/02 16:12:29 by anhambar          #+#    #+#             */
-/*   Updated: 2026/12/02 19:01:56 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/12/03 20:12:27 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -76,7 +76,7 @@ int	take_dongles(pthread_mutex_t *d1,
 	prioritize(data);
 	insert(data->all_data->heap, data);
 	pthread_mutex_unlock(&data->state_lock);
-	while (should_wait(data))
+	while (should_wait(data) != 0)
 		pthread_cond_wait(&data->all_data->heap->queue,
 			&data->all_data->heap->key);
 	if (is_stopped(data->all_data))
@@ -85,9 +85,9 @@ int	take_dongles(pthread_mutex_t *d1,
 		return (0);
 	}
 	remove_from_heap(data->all_data->heap, data);
-	data->all_data->unavailable_dongles[data->id + 0] = 0;
+	data->all_data->unavailable_dongles[data->id] = 0;
 	data->all_data->unavailable_dongles[(data->id + 1) % n] = 0;
-	wait_until = data->all_data->cooldown_until[data->id];
+	wait_until = data->all_data->cooldown_until[data->id % n];
 	if (data->all_data->cooldown_until[(data->id + 1) % n] > wait_until)
 		wait_until = data->all_data->cooldown_until[(data->id + 1) % n];
 	pthread_mutex_unlock(&data->all_data->heap->key);

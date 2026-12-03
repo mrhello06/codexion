@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/30 16:04:38 by anhambar          #+#    #+#             */
-/*   Updated: 2026/12/02 19:02:19 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/12/03 20:14:40 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,10 +25,28 @@ void	prioritize(t_prog_meta *prog)
 		prog->priority = prog->all_data->heap->seq++;
 }
 
+int	is_dongle_ready(t_meta *all, int id, long now)
+{
+	return (all->unavailable_dongles[id] == 1
+		&& now >= all->cooldown_until[id]);
+}
+
+int	can_neighbor_take(t_meta *all, t_prog_meta *other,
+	t_prog_meta *data, int n)
+{
+	long	now;
+
+	now = show_time(&all->start);
+	if (other->id == (data->id - 1 + n) % n && is_higher(other, data))
+		return (is_dongle_ready(all, other->id, now));
+	if (other->id == (data->id + 1) % n && is_higher(other, data))
+		return (is_dongle_ready(all, (other->id + 1) % n, now));
+	return (0);
+}
+
 int	has_neighbor_priority(t_prog_meta *data)
 {
 	t_heap_ds	*heap;
-	t_prog_meta	*other;
 	int			n;
 	int			i;
 
@@ -37,10 +55,8 @@ int	has_neighbor_priority(t_prog_meta *data)
 	i = 0;
 	while (i < heap->size)
 	{
-		other = heap->programmers[i];
-		if (other->id != data->id && is_higher(other, data)
-			&& ((other->id + 1) % n == data->id
-				|| (data->id + 1) % n == other->id))
+		if (can_neighbor_take(data->all_data,
+				heap->programmers[i], data, n))
 			return (1);
 		i++;
 	}

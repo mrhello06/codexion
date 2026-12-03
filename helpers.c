@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 19:07:36 by anhambar          #+#    #+#             */
-/*   Updated: 2026/12/02 19:01:00 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/12/03 20:15:19 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -49,15 +49,17 @@ void	print_status(t_prog_meta *data, char *msg)
 
 int	should_wait(t_prog_meta *data)
 {
-	int	n;
+	t_meta	*all;
+	int		n;
+	long	now;
 
-	if (is_stopped(data->all_data))
+	all = data->all_data;
+	if (is_stopped(all))
 		return (0);
-	n = data->all_data->all_args.number_of_coders;
-	if (n == 1)
-		return (1);
-	if (data->all_data->unavailable_dongles[data->id] == 0
-		|| data->all_data->unavailable_dongles[(data->id + 1) % n] == 0)
+	n = all->all_args.number_of_coders;
+	now = show_time(&all->start);
+	if (!is_dongle_ready(all, data->id, now)
+		|| !is_dongle_ready(all, (data->id + 1) % n, now))
 		return (1);
 	if (has_neighbor_priority(data))
 		return (1);

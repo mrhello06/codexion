@@ -6,19 +6,19 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/09 16:47:45 by anhambar          #+#    #+#             */
-/*   Updated: 2026/12/02 18:24:48 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/12/07 17:26:51 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "main.h"
 
-void	create_programmers(int number_of_coders, t_meta *alldata)
+int	create_programmers(int number_of_coders, t_meta *alldata)
 {
 	int			i;
 
 	alldata->pm = malloc(sizeof(t_prog_meta) * number_of_coders);
 	if (!alldata->pm)
-		return ;
+		return (1);
 	i = 0;
 	while (i < number_of_coders)
 	{
@@ -32,6 +32,7 @@ void	create_programmers(int number_of_coders, t_meta *alldata)
 			NULL, programmer, (void *)(&alldata->pm[i]));
 		i++;
 	}
+	return (0);
 }
 
 void	free_all(t_meta *all_data, t_heap_ds *heap)
@@ -70,7 +71,8 @@ int	main(int argc, char **argv)
 		|| !all_data.cooldown_until)
 		return (1);
 	gettimeofday(&all_data.start, NULL);
-	create_programmers(arguments.number_of_coders, &all_data);
+	if (create_programmers(arguments.number_of_coders, &all_data) == 1)
+		return (1);
 	pthread_create(&all_data.monitoring,
 		NULL, monitor, (void *)(&all_data));
 	pthread_join(all_data.monitoring, NULL);

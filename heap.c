@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/30 17:11:35 by anhambar          #+#    #+#             */
-/*   Updated: 2026/12/02 18:59:34 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/12/07 17:57:44 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,9 +19,16 @@ t_heap_ds	*create_heap(t_meta *all_data)
 
 	capacity = all_data->all_args.number_of_coders;
 	heap = (t_heap_ds *)malloc(sizeof(t_heap_ds));
+	if (!heap)
+		return (NULL);
 	heap->capacity = all_data->all_args.number_of_coders;
 	heap->programmers = (t_prog_meta **)malloc(capacity
 			* sizeof(t_prog_meta *));
+	if (!heap->programmers)
+	{
+		free(heap);
+		return (NULL);
+	}
 	heap->size = 0;
 	heap->seq = 0;
 	pthread_mutex_init(&heap->key, NULL);

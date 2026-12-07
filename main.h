@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/11 18:32:09 by anhambar          #+#    #+#             */
-/*   Updated: 2026/12/07 16:07:06 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/12/07 17:27:05 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -71,7 +71,7 @@ typedef struct priority_queue
 	long			seq;
 }	t_heap_ds;
 
-void			create_programmers(int number_of_coders, t_meta *alldata);
+int				create_programmers(int number_of_coders, t_meta *alldata);
 pthread_mutex_t	*create_dongles(int number_of_coders);
 void			*programmer(void *arg);
 int				parent(int i);

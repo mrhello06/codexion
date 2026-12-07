@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/02 16:39:45 by anhambar          #+#    #+#             */
-/*   Updated: 2026/12/07 16:06:10 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/12/07 17:58:03 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -46,17 +46,32 @@ long	*init_cooldowns(int number_of_coders)
 	return (arr);
 }
 
+static void	free_init(t_meta *all_data)
+{
+	free(all_data->dongles);
+	free(all_data->unavailable_dongles);
+	free(all_data->cooldown_until);
+}
+
 t_heap_ds	*init_all(t_meta *all_data, t_args arguments)
 {
-	all_data->dongles = create_dongles(arguments.number_of_coders);
+	int			n;
+	t_heap_ds	*heap;
+
+	n = arguments.number_of_coders;
 	all_data->all_args = arguments;
-	pthread_mutex_init(&(all_data->stop_lock), NULL);
 	all_data->stop = 0;
-	all_data->unavailable_dongles = init_unavailable(
-			all_data->all_args.number_of_coders);
-	all_data->cooldown_until = init_cooldowns(
-			all_data->all_args.number_of_coders);
-	return (create_heap(all_data));
+	all_data->dongles = create_dongles(n);
+	all_data->unavailable_dongles = init_unavailable(n);
+	all_data->cooldown_until = init_cooldowns(n);
+	if (!all_data->dongles || !all_data->unavailable_dongles
+		|| !all_data->cooldown_until)
+		return (free_init(all_data), NULL);
+	heap = create_heap(all_data);
+	if (!heap)
+		return (free_init(all_data), NULL);
+	pthread_mutex_init(&all_data->stop_lock, NULL);
+	return (heap);
 }
 
 void	print_compile(t_prog_meta *data)

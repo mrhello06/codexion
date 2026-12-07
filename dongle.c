@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/02 16:12:29 by anhambar          #+#    #+#             */
-/*   Updated: 2026/12/07 16:05:58 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/12/07 17:21:19 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,6 +18,8 @@ pthread_mutex_t	*create_dongles(int number_of_coders)
 	int				i;
 
 	dongles = malloc(sizeof(pthread_mutex_t) * number_of_coders);
+	if (!dongles)
+		return (NULL);
 	i = 0;
 	while (i < number_of_coders)
 	{

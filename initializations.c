@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/02 16:39:45 by anhambar          #+#    #+#             */
-/*   Updated: 2026/12/02 16:41:39 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/12/07 16:06:10 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -57,4 +57,21 @@ t_heap_ds	*init_all(t_meta *all_data, t_args arguments)
 	all_data->cooldown_until = init_cooldowns(
 			all_data->all_args.number_of_coders);
 	return (create_heap(all_data));
+}
+
+void	print_compile(t_prog_meta *data)
+{
+	t_meta	*all;
+	long	now;
+
+	all = data->all_data;
+	pthread_mutex_lock(&all->stop_lock);
+	if (!all->stop)
+	{
+		now = show_time(&all->start);
+		printf("%ld %d has taken a dongle\n", now, data->id + 1);
+		printf("%ld %d has taken a dongle\n", now, data->id + 1);
+		printf("%ld %d is compiling\n", now, data->id + 1);
+	}
+	pthread_mutex_unlock(&all->stop_lock);
 }

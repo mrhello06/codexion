@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/30 16:04:38 by anhambar          #+#    #+#             */
-/*   Updated: 2026/12/03 20:14:40 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/12/07 15:07:42 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,6 +41,26 @@ int	can_neighbor_take(t_meta *all, t_prog_meta *other,
 		return (is_dongle_ready(all, other->id, now));
 	if (other->id == (data->id + 1) % n && is_higher(other, data))
 		return (is_dongle_ready(all, (other->id + 1) % n, now));
+	return (0);
+}
+
+long	get_cooldown_wait(t_prog_meta *data)
+{
+	t_meta	*all;
+	int		n;
+	long	wait_until;
+
+	all = data->all_data;
+	n = all->all_args.number_of_coders;
+	if (n < 2 || all->unavailable_dongles[data->id] == 0
+		|| all->unavailable_dongles[(data->id + 1) % n] == 0
+		|| has_neighbor_priority(data))
+		return (0);
+	wait_until = all->cooldown_until[data->id];
+	if (all->cooldown_until[(data->id + 1) % n] > wait_until)
+		wait_until = all->cooldown_until[(data->id + 1) % n];
+	if (wait_until > show_time(&all->start))
+		return (wait_until);
 	return (0);
 }
 

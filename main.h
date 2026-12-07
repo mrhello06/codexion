@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/11 18:32:09 by anhambar          #+#    #+#             */
-/*   Updated: 2026/12/02 19:00:27 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/12/07 16:07:06 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -88,6 +88,7 @@ int				parse(int argc, char **argv, t_args *arguments);
 int				is_stopped(t_meta *all_data);
 void			wait_cooldown(t_prog_meta *data, long wait_until);
 void			print_status(t_prog_meta *data, char *msg);
+void			print_compile(t_prog_meta *data);
 int				should_wait(t_prog_meta *data);
 int				are_finished(t_meta *all_data);
 int				check_burnout(t_meta *all_data, int i);
@@ -101,5 +102,9 @@ long			*init_cooldowns(int number_of_coders);
 t_heap_ds		*init_all(t_meta *all_data, t_args arguments);
 int				is_higher(t_prog_meta *a, t_prog_meta *b);
 int				has_neighbor_priority(t_prog_meta *data);
+int				is_dongle_ready(t_meta *all, int id, long now);
+long			get_cooldown_wait(t_prog_meta *data);
+int				acquire_dongles(pthread_mutex_t *d1, pthread_mutex_t *d2,
+					t_prog_meta *data);
 
 #endif

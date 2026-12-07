@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 19:11:51 by anhambar          #+#    #+#             */
-/*   Updated: 2026/12/02 18:52:44 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/12/07 15:10:17 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -48,6 +48,7 @@ int	check_burnout(t_meta *all_data, int i)
 	{
 		pthread_mutex_lock(&all_data->stop_lock);
 		all_data->stop = 1;
+		pthread_cond_broadcast(&all_data->heap->queue);
 		printf("%ld %d burned out\n", show_time(&all_data->start), i + 1);
 		pthread_mutex_unlock(&all_data->stop_lock);
 		pthread_mutex_lock(&all_data->heap->key);

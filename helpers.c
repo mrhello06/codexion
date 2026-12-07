@@ -6,7 +6,7 @@
 /*   By: anhambar <anhambar@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 19:07:36 by anhambar          #+#    #+#             */
-/*   Updated: 2026/12/03 20:15:19 by anhambar         ###   ########.fr       */
+/*   Updated: 2026/12/07 15:14:03 by anhambar         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,13 +31,6 @@ int	is_stopped(t_meta *all_data)
 	return (stopped);
 }
 
-void	wait_cooldown(t_prog_meta *data, long wait_until)
-{
-	while (!is_stopped(data->all_data)
-		&& show_time(&data->all_data->start) < wait_until)
-		usleep(500);
-}
-
 void	print_status(t_prog_meta *data, char *msg)
 {
 	pthread_mutex_lock(&data->all_data->stop_lock);
@@ -57,6 +50,8 @@ int	should_wait(t_prog_meta *data)
 	if (is_stopped(all))
 		return (0);
 	n = all->all_args.number_of_coders;
+	if (n < 2)
+		return (1);
 	now = show_time(&all->start);
 	if (!is_dongle_ready(all, data->id, now)
 		|| !is_dongle_ready(all, (data->id + 1) % n, now))
@@ -64,4 +59,20 @@ int	should_wait(t_prog_meta *data)
 	if (has_neighbor_priority(data))
 		return (1);
 	return (0);
+}
+
+void	wait_cooldown(t_prog_meta *data, long wait_until)
+{
+	long	now;
+
+	while (!is_stopped(data->all_data))
+	{
+		now = show_time(&data->all_data->start);
+		if (now >= wait_until)
+			break ;
+		if (wait_until - now > 1)
+			usleep((wait_until - now - 1) * 1000);
+		else
+			usleep(200);
+	}
 }

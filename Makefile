@@ -4,16 +4,16 @@ CC			= cc
 CFLAGS		= -Wall -Wextra -Werror -pthread
 DEPFLAGS	= -MMD -MP
 
-SRCS		= main.c \
-			  monitor.c \
-			  parsing.c \
-			  programmer.c \
-			  scheduler.c \
-			  heap.c \
-			  heap_helpers.c \
-			  helpers.c \
-			  dongle.c \
-			  initializations.c
+SRCS		= src/main.c \
+			  src/monitor.c \
+			  src/parsing.c \
+			  src/programmer.c \
+			  src/scheduler.c \
+			  src/heap.c \
+			  src/heap_helpers.c \
+			  src/helpers.c \
+			  src/dongle.c \
+			  src/initializations.c
 
 OBJS		= $(SRCS:.c=.o)
 DEPS		= $(SRCS:.c=.d)
